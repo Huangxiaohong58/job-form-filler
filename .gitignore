@@ -1,0 +1,15 @@
+# 依赖与本地环境
+node_modules/
+
+# 编辑器 / 系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地助手缓存与画布文件
+.workbuddy/
+*.miora
+
+# 打包产物：只保留可分发的 zip，其余忽略
+dist/*
+!dist/job-form-filler-1.0.0.zip

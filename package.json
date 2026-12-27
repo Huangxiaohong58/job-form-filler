@@ -1,0 +1,16 @@
+{
+  "name": "job-form-filler-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "职填助手（Chrome/Edge MV3 求职网申预填扩展）源码与测试工作区",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "icons": "python tests/generate_icons.py",
+    "pack": "python tests/pack.py"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>职填助手 · 自测表单（本地演示页）</title>
+  <style>
+    :root { --ink:#182032; --muted:#667085; --line:#e2e8f0; --primary:#2563eb; --bg:#f3f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif; font-size: 14px; line-height: 1.6; }
+    .hero { background: linear-gradient(120deg,#1e3a8a,#2563eb 55%,#4f46e5); color: #fff; padding: 30px 20px 28px; }
+    .hero-inner { max-width: 900px; margin: 0 auto; }
+    .hero .tag { display: inline-block; font-size: 12px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); padding: 2px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .3px; }
+    .hero p { margin: 0; font-size: 13px; color: rgba(255,255,255,.86); max-width: 720px; }
+    .wrap { max-width: 900px; margin: 20px auto 60px; padding: 0 18px; }
+    .tips { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px 15px; font-size: 13px; color: #475467; margin-bottom: 16px; }
+    .tips b { color: var(--ink); }
+    .tips ul { margin: 6px 0 0; padding-left: 19px; }
+    .notice { display: none; margin-bottom: 16px; padding: 14px 16px; border-radius: 10px; border: 1px solid #86efac; background: #f0fdf4; color: #166534; font-weight: 600; }
+    .notice.show { display: block; }
+    .notice small { display: block; font-weight: 400; color: #3f6b4f; margin-top: 2px; }
+    form { display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 20px 22px; box-shadow: 0 4px 14px rgba(16,24,40,.035); }
+    .card h2 { margin: 0 0 4px; font-size: 16px; }
+    .card .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+    .span2 { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field > label, .field > .label { font-size: 13px; font-weight: 600; color: #344054; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; }
+    input[type="text"], input[type="tel"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%; border: 1px solid #d7deea; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13.5px; background: #fff; color: var(--ink); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+    select { height: 37px; }
+    textarea { resize: vertical; min-height: 74px; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    fieldset legend { font-size: 13px; font-weight: 600; color: #344054; padding: 0; margin-bottom: 6px; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px 18px; min-height: 36px; align-items: center; }
+    .options label { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; font-size: 13.5px; cursor: pointer; }
+    .options input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
+    .repeat { border: 1px solid #e4e9f2; background: #fafbfe; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .repeat:last-child { margin-bottom: 0; }
+    .repeat h3 { margin: 0 0 10px; font-size: 13px; color: #344054; display: flex; align-items: center; gap: 6px; }
+    .repeat h3::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+    .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 2px; }
+    button { appearance: none; border-radius: 9px; height: 42px; padding: 0 22px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    #submitBtn { background: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.25); }
+    #submitBtn:hover { background: #1d4ed8; }
+    #resetBtn { background: #fff; border-color: #d7deea; color: #344054; }
+    .submit-count { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+    .submit-count b { color: var(--ink); }
+    .danger-note { font-size: 12px; color: #b42318; background: #fff5f4; border: 1px dashed #f2b8b5; border-radius: 8px; padding: 7px 10px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .span2 { grid-column: auto; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="tag">本地自测页 · 不上传任何数据</span>
+      <h1>前端开发工程师 · 网申资料</h1>
+      <p>这是给「职填助手」准备的自测表单，覆盖 label、placeholder、name、单选、复选、下拉、多条经历、通用时间字段以及密码 / 验证码 / 银行卡 / 协议等安全边界。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tips">
+      <b>自测方法：</b>先在扩展里填好并保存「技术岗版」资料，然后在本页点击扩展图标 → 检查预览列表 → 取消勾选或修改几个值 → 点「确认填入」→ 回到本页核对。最后请<b>自己</b>点击「手动提交申请」。
+      <ul>
+        <li>预览阶段页面必须保持空白；只有点「确认填入」后，被勾选的字段才会写入。</li>
+        <li>「登录密码 / 短信验证码 / 银行卡号 / 协议勾选框」绝对不能出现在预览里，也不应被改动。</li>
+        <li>「期望薪酬」故意写成通用规则匹配不到的标签，用于测试站点专属映射：在扩展资料页底部填 <code>期望薪酬=expectedSalary</code> 后重新识别。</li>
+      </ul>
+    </div>
+
+    <div id="notice" class="notice" role="status">
+      表单已被你手动提交，扩展没有替你点击提交。
+      <small>如果你没有点过「手动提交申请」却看到这条提示，说明发生了自动提交，请停止使用并反馈。</small>
+    </div>
+
+    <form id="demoForm" novalidate autocomplete="off">
+      <section class="card">
+        <h2>基本信息</h2>
+        <p class="sub">大多数字段使用标准 label；手机号只用 placeholder，邮箱只用 name，用来验证匹配优先级。</p>
+        <div class="grid">
+          <div class="field">
+            <label for="fullName">姓名</label>
+            <input id="fullName" name="fullName" type="text" placeholder="请输入姓名">
+          </div>
+          <fieldset class="field">
+            <legend>性别</legend>
+            <div class="options">
+              <label><input type="radio" name="gender" value="male"> 男</label>
+              <label><input type="radio" name="gender" value="female"> 女</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="birthDate">出生年月</label>
+            <input id="birthDate" name="birthDate" type="text" placeholder="如：1999.08">
+          </div>
+          <div class="field">
+            <input id="mobile" name="mobile" type="tel" placeholder="请输入手机号码" aria-describedby="mobileHint">
+            <p class="hint" id="mobileHint">手机号码：此字段故意不写 label，扩展应通过 <code>placeholder</code> 识别。</p>
+          </div>
+          <div class="field">
+            <input id="workEmail" name="email" type="text" aria-describedby="emailHint">
+            <p class="hint" id="emailHint">电子邮箱：此字段故意不写 label 与 placeholder，扩展应通过 <code>name="email"</code> 识别。</p>
+          </div>
+          <div class="field">
+            <label for="city">现居城市</label>
+            <input id="city" name="city" type="text" placeholder="如：上海">
+          </div>
+          <div class="field">
+            <label for="degree">最高学历</label>
+            <select id="degree" name="degree">
+              <option value="">请选择</option>
+              <option value="dazhuan">大专</option>
+              <option value="benke">大学本科</option>
+              <option value="shuoshi">硕士研究生</option>
+              <option value="boshi">博士研究生</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expectedSalary">期望薪资</label>
+            <input id="expectedSalary" name="expectedSalary" type="text" placeholder="如：18k-22k">
+          </div>
+          <div class="field">
+            <label for="availableDate">到岗时间</label>
+            <input id="availableDate" name="availableDate" type="text" placeholder="如：一周内">
+          </div>
+          <div class="field">
+            <label for="expectedPay">期望薪酬</label>
+            <input id="expectedPay" name="q_expected_pay" type="text" placeholder="通用规则不匹配，需站点映射">
+            <p class="hint">测试站点专属映射：在扩展资料页底部填 <code>期望薪酬=expectedSalary</code> 后重新识别。</p>
+          </div>
+          <fieldset class="field">
+            <legend>是否接受出差</legend>
+            <div class="options">
+              <label><input type="radio" name="travel" value="yes"> 接受</label>
+              <label><input type="radio" name="travel" value="no"> 不接受</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <span class="label">是否接受加班</span>
+            <div class="options">
+              <label><input type="checkbox" id="overtimeOk" name="overtimeOk"> 我可以接受加班</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>教育经历</h2>
+        <p class="sub">第一段使用完整字段；第二段只放开始时间、结束时间和学校。起止时间没有明确写「教育」，需要根据所在区块上下文识别。</p>
+        <div class="repeat">
+          <h3>教育经历 1</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="edu1Start">开始时间</label>
+              <input id="edu1Start" name="edu1Start" type="text" placeholder="如：2020.09">
+            </div>
+            <div class="field">
+              <label for="edu1End">结束时间</label>
+              <input id="edu1End" name="edu1End" type="text" placeholder="如：2024.06">
+            </div>
+            <div class="field">
+              <label for="edu1School">学校名称</label>
+              <input id="edu1School" name="edu1School" type="text" placeholder="请输入学校全称">
+            </div>
+            <div class="field">
+              <label for="edu1Major">专业</label>
+              <input id="edu1Major" name="edu1Major" type="text" placeholder="请输入专业名称">
+            </div>
+            <div class="field">
+              <label for="edu1Degree">学历</label>
+              <select id="edu1Degree" name="edu1Degree">
+                <option value="">请选择</option>
+                <option value="dazhuan">大专</option>
+                <option value="benke">大学本科</option>
+                <option value="shuoshi">硕士研究生</option>
+                <option value="boshi">博士研究生</option>
+              </select>
+            </div>
+            <fieldset class="field">
+              <legend>是否全日制</legend>
+              <div class="options">
+                <label><input type="radio" name="edu1FullTime" value="yes"> 全日制</label>
+                <label><input type="radio" name="edu1FullTime" value="no"> 非全日制</label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <div class="repeat">
+          <h3>教育经历 2</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="edu2Start">开始时间</label>
+              <input id="edu2Start" name="edu2Start" type="text" placeholder="如：2017.09">
+            </div>
+            <div class="field">
+              <label for="edu2End">结束时间</label>
+              <input id="edu2End" name="edu2End" type="text" placeholder="如：2020.06">
+            </div>
+            <div class="field span2">
+              <label for="edu2School">学校名称</label>
+              <input id="edu2School" name="edu2School" type="text" placeholder="请输入学校全称">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>工作 / 实习经历与项目经历</h2>
+        <p class="sub">「起止时间」「职责描述」等通用文案会根据所在区块自动落到工作或项目经历。</p>
+        <div class="repeat">
+          <h3>工作 / 实习经历 1</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="workCompany">公司名称</label>
+              <input id="workCompany" name="workCompany" type="text" placeholder="公司或实习单位名称">
+            </div>
+            <div class="field">
+              <label for="workTitle">职位</label>
+              <input id="workTitle" name="workTitle" type="text" placeholder="如：前端开发实习生">
+            </div>
+            <div class="field span2">
+              <label for="workPeriod">起止时间</label>
+              <input id="workPeriod" name="workPeriod" type="text" placeholder="如：2023.07 - 2023.12">
+            </div>
+            <div class="field span2">
+              <label for="workDuty">职责描述</label>
+              <textarea id="workDuty" name="workDuty" placeholder="负责的工作、使用的工具与产出"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="repeat">
+          <h3>项目经历 1</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="projectName">项目名称</label>
+              <input id="projectName" name="projectName" type="text" placeholder="项目名称">
+            </div>
+            <div class="field">
+              <label for="projectRole">项目角色</label>
+              <input id="projectRole" name="projectRole" type="text" placeholder="如：前端负责人">
+            </div>
+            <div class="field span2">
+              <label for="projectPeriod">起止时间</label>
+              <input id="projectPeriod" name="projectPeriod" type="text" placeholder="如：2023.03 - 2023.06">
+            </div>
+            <div class="field span2">
+              <label for="projectDesc">项目描述</label>
+              <textarea id="projectDesc" name="projectDesc" placeholder="项目背景、你的职责与方案"></textarea>
+            </div>
+            <div class="field span2">
+              <label for="projectResult">项目成果</label>
+              <textarea id="projectResult" name="projectResult" placeholder="上线效果、量化指标"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>技能与自我评价</h2>
+        <div class="grid">
+          <div class="field span2">
+            <label for="skills">技能证书</label>
+            <textarea id="skills" name="skills" placeholder="技能、证书、语言能力"></textarea>
+          </div>
+          <div class="field span2">
+            <label for="awards">获奖情况</label>
+            <textarea id="awards" name="awards" placeholder="奖学金、竞赛、荣誉"></textarea>
+          </div>
+          <div class="field span2">
+            <label for="selfEvaluation">自我评价</label>
+            <textarea id="selfEvaluation" name="selfEvaluation" placeholder="扩展会按资料页选择的版本（短 / 中 / 长）填入"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>账号与安全校验（扩展不应触碰）</h2>
+        <p class="sub">下面这些字段即使包含资料关键词，也必须被扩展跳过，绝不出现在预览中。</p>
+        <div class="danger-note">安全测试区：登录密码、短信验证码、银行卡号、协议勾选框。</div>
+        <div class="grid">
+          <div class="field">
+            <label for="loginPassword">登录密码</label>
+            <input id="loginPassword" name="password" type="password" placeholder="请输入密码">
+          </div>
+          <div class="field">
+            <label for="smsCode">短信验证码</label>
+            <input id="smsCode" name="smsCode" type="text" placeholder="请输入验证码">
+          </div>
+          <div class="field">
+            <label for="bankCard">银行卡号</label>
+            <input id="bankCard" name="bankCard" type="text" placeholder="请输入银行卡号">
+          </div>
+          <div class="field">
+            <label for="resumeFile">上传简历附件（不支持自动填写）</label>
+            <input id="resumeFile" type="file">
+          </div>
+          <div class="field span2">
+            <div class="options">
+              <label><input type="checkbox" id="agree" name="agree"> 我已阅读并同意《隐私政策》和《用户协议》，并承诺所填信息真实有效</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="submitBtn" type="submit">手动提交申请</button>
+        <button id="resetBtn" type="button">清空表单</button>
+        <span class="submit-count">手动提交次数：<b id="submitCount">0</b></span>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('demoForm');
+      var notice = document.getElementById('notice');
+      var countEl = document.getElementById('submitCount');
+      var count = 0;
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        count += 1;
+        countEl.textContent = String(count);
+        notice.classList.add('show');
+      });
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        form.reset();
+        notice.classList.remove('show');
+      });
+    })();
+  </script>
+</body>
+</html>
